@@ -1,0 +1,10 @@
+# Android Studio / Gradle 本地文件,不进仓库
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
