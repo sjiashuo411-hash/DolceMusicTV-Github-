@@ -1,7 +1,6 @@
 package com.sjiashuo.dolcemusictv
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -16,7 +15,7 @@ import android.view.ViewGroup
 import android.widget.*
 import java.util.concurrent.Executors
 
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
 
     private enum class Mode { ARTISTS, ALBUMS, FOLDERS, ALL, RANK, RECENT, PLAYLISTS, FAV, GROUP }
     private enum class Sort { TITLE, ARTIST, ALBUM, DURATION }
@@ -40,6 +39,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         list = findViewById(R.id.list)
+        roundCorners(findViewById(R.id.header_cover), 14f)
+        roundCorners(findViewById(R.id.mini_cover), 8f)
         adapter = RowAdapter()
         list.adapter = adapter
         bindNav(); bindHeader(); bindMini(); bindSearch()
@@ -325,7 +326,7 @@ class MainActivity : Activity() {
             else -> if (song != null) Covers.bitmap(song, 480) { bmp ->
                 if (bmp != null && Player.current?.id == song.id)
                     bg.setImageBitmap(Covers.blurred(bmp))
-                else if (bmp == null) bg.setImageResource(R.drawable.bg_dolce_blue)
+                else if (bmp == null) bg.setImageResource(R.drawable.bg_soft)
             }
         }
     }

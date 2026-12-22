@@ -1,6 +1,5 @@
 package com.sjiashuo.dolcemusictv
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Typeface
 import android.os.Bundle
@@ -8,7 +7,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.widget.*
 
-class NowPlayingActivity : Activity() {
+class NowPlayingActivity : BaseActivity() {
 
     private var lyrics: List<LyricLine> = emptyList()
     private var lyricViews: List<TextView> = emptyList()
@@ -20,6 +19,7 @@ class NowPlayingActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_now_playing)
+        roundCorners(findViewById(R.id.np_cover), 20f)
         bindControls()
         Player.addListener(playerListener)
         refresh()
@@ -92,7 +92,7 @@ class NowPlayingActivity : Activity() {
                 else -> Covers.bitmap(song, 640) { bmp ->
                     if (shownSongId == song.id) {
                         if (bmp != null) bg.setImageBitmap(Covers.blurred(bmp))
-                        else bg.setImageResource(R.drawable.bg_dolce_blue)
+                        else bg.setImageResource(R.drawable.bg_soft)
                     }
                 }
             }

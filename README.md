@@ -1,5 +1,7 @@
 # Dolce Music TV
 
+界面参考 ParticleMusic(Sylvakru,Apache-2.0)大屏模式布局重写,原生 Kotlin 实现,按 1280x720 设计稿等比缩放,电视/盒子/手机横屏都不裁切。
+
 Dolce Music 电视版:Android TV / 电视盒子 / 平板横屏本地音乐播放器。
 本地音乐,不联网,无登录。Keep Music Pure.
 
