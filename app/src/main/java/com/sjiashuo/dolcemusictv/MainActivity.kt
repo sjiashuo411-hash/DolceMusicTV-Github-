@@ -49,6 +49,11 @@ class MainActivity : BaseActivity() {
         if (Store.scanned(this) && hasPermission()) loadLibrary()
         else showEmpty()
         refreshMini()
+        consumeCrashLog()?.let { log ->
+            AlertDialog.Builder(this).setTitle("上次闪退日志")
+                .setMessage(log.take(1500))
+                .setPositiveButton("知道了", null).show()
+        }
     }
 
     override fun onDestroy() { Player.removeListener(playerListener); super.onDestroy() }
