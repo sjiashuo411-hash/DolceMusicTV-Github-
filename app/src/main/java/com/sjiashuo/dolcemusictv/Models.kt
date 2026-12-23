@@ -80,8 +80,22 @@ object Store {
         prefs(c).edit().putString("playlists", raw).apply()
     }
 
-    fun background(c: Context) = prefs(c).getString("bg", "cover") ?: "cover"
+    fun background(c: Context) = prefs(c).getString("bg", "white") ?: "white"
     fun setBackground(c: Context, v: String) = prefs(c).edit().putString("bg", v).apply()
+
+    fun saveLast(c: Context, songId: Long, pos: Int, queueIds: List<Long>) {
+        prefs(c).edit().putLong("last_id", songId).putInt("last_pos", pos)
+            .putString("last_queue", queueIds.joinToString(",")).apply()
+    }
+    fun lastId(c: Context) = prefs(c).getLong("last_id", -1L)
+    fun lastPos(c: Context) = prefs(c).getInt("last_pos", 0)
+    fun lastQueue(c: Context): List<Long> =
+        (prefs(c).getString("last_queue", "") ?: "").split(",").mapNotNull { it.toLongOrNull() }
+    fun lastTitle(c: Context) = prefs(c).getString("last_title", null)
+    fun saveLastTitle(c: Context, title: String, artist: String) {
+        prefs(c).edit().putString("last_title", title).putString("last_artist", artist).apply()
+    }
+    fun lastArtist(c: Context) = prefs(c).getString("last_artist", null)
 
     fun lyricSize(c: Context) = prefs(c).getFloat("lyric_size", 21f)
     fun setLyricSize(c: Context, v: Float) = prefs(c).edit().putFloat("lyric_size", v).apply()

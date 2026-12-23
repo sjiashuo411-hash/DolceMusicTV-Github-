@@ -64,6 +64,8 @@ object Player {
                 prepareAsync()
             }
             Store.bumpPlay(c, song.id)
+            Store.saveLast(c, song.id, 0, queue.map { it.id })
+            Store.saveLastTitle(c, song.title, song.artist)
         } catch (e: Exception) { /* 文件损坏时跳过由 onError 处理 */ }
         handler.removeCallbacks(ticker)
         handler.post(ticker)

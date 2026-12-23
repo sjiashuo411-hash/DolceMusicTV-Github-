@@ -48,6 +48,7 @@ class MainActivity : BaseActivity() {
         // Dolce 特色:先扫描才有歌曲,没扫过只显示空状态
         if (Store.scanned(this) && hasPermission()) loadLibrary()
         else showEmpty()
+        applyBackground(Player.current)
         refreshMini()
         consumeCrashLog()?.let { log ->
             AlertDialog.Builder(this).setTitle("上次闪退日志")
@@ -88,7 +89,7 @@ class MainActivity : BaseActivity() {
     private fun loadLibrary() {
         Executors.newSingleThreadExecutor().execute {
             val songs = Library.scan(this)
-            runOnUiThread { allSongs = songs; setMode(Mode.ALL) }
+            runOnUiThread { allSongs = songs; setMode(intentMode()) }
         }
     }
 
@@ -114,6 +115,14 @@ class MainActivity : BaseActivity() {
         findViewById<Button>(R.id.btn_empty_scan).setOnClickListener { scan() }
         findViewById<Button>(R.id.btn_locate).setOnClickListener { locateCurrent() }
         findViewById<Button>(R.id.btn_settings).setOnClickListener { settingsDialog() }
+    }
+
+    private fun intentMode(): Mode = when (intent.getStringExtra("mode")) {
+        "playlists" -> Mode.PLAYLISTS
+        "artists" -> Mode.ARTISTS
+        "folders" -> Mode.FOLDERS
+        "fav" -> Mode.FAV
+        else -> Mode.ALL
     }
 
     private fun navButtons(): Map<Mode, Int> = mapOf(
@@ -328,11 +337,12 @@ class MainActivity : BaseActivity() {
         when (Store.background(this)) {
             "blue" -> bg.setImageResource(R.drawable.bg_dolce_blue)
             "girl" -> bg.setImageResource(R.drawable.bg_dolce_girl)
-            else -> if (song != null) Covers.bitmap(song, 480) { bmp ->
+            "cover" -> if (song != null) Covers.bitmap(song, 480) { bmp ->
                 if (bmp != null && Player.current?.id == song.id)
                     bg.setImageBitmap(Covers.blurred(bmp))
                 else if (bmp == null) bg.setImageResource(R.drawable.bg_soft)
             }
+            else -> bg.setImageResource(R.drawable.bg_soft)
         }
     }
 
@@ -401,16 +411,17 @@ class MainActivity : BaseActivity() {
     }
 
     private fun moreDialog() {
-        val items = arrayOf("扫描音乐", "背景：跟随封面模糊", "背景：Dolce 蓝", "背景：Dolce娘",
+        val items = arrayOf("扫描音乐", "背景：白色（默认）", "背景：跟随封面模糊", "背景：Dolce 蓝", "背景：Dolce娘",
             "BUG 反馈（邮件）", "关于 Dolce Music TV")
         AlertDialog.Builder(this).setTitle("更多").setItems(items) { _, i ->
             when (i) {
                 0 -> scan()
-                1 -> { Store.setBackground(this, "cover"); applyBackground(Player.current) }
-                2 -> { Store.setBackground(this, "blue"); applyBackground(Player.current) }
-                3 -> { Store.setBackground(this, "girl"); applyBackground(Player.current) }
-                4 -> bugFeedback()
-                5 -> AlertDialog.Builder(this).setTitle("Dolce Music TV 1.0")
+                1 -> { Store.setBackground(this, "white"); applyBackground(Player.current) }
+                2 -> { Store.setBackground(this, "cover"); applyBackground(Player.current) }
+                3 -> { Store.setBackground(this, "blue"); applyBackground(Player.current) }
+                4 -> { Store.setBackground(this, "girl"); applyBackground(Player.current) }
+                5 -> bugFeedback()
+                6 -> AlertDialog.Builder(this).setTitle("Dolce Music TV 2.0")
                     .setMessage("Dolce Music 电视版\n本地音乐，不联网，无登录。\nKeep Music Pure.")
                     .setPositiveButton("好", null).show()
             }
@@ -422,9 +433,9 @@ class MainActivity : BaseActivity() {
     private fun bugFeedback() {
         val body = "\n\n---\n设备：${Build.MANUFACTURER} ${Build.MODEL}\n" +
             "系统：Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
-            "应用：Dolce Music TV 1.0 (1)\n包名：com.sjiashuo.dolcemusictv"
+            "应用：Dolce Music TV 2.0 (1)\n包名：com.sjiashuo.dolcemusictv"
         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:sjiashuo411@163.com"))
-            .putExtra(Intent.EXTRA_SUBJECT, "Dolce Music TV 1.0 BUG 反馈")
+            .putExtra(Intent.EXTRA_SUBJECT, "Dolce Music TV 2.0 BUG 反馈")
             .putExtra(Intent.EXTRA_TEXT, body)
         try { startActivity(intent) }
         catch (e: Exception) {

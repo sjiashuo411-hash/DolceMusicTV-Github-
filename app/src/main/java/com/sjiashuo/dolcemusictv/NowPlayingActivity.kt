@@ -1,6 +1,12 @@
 package com.sjiashuo.dolcemusictv
 
 import android.app.AlertDialog
+import android.content.Intent
+import android.media.MediaMetadataRetriever
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.Gravity
@@ -31,24 +37,26 @@ class NowPlayingActivity : BaseActivity() {
         findViewById<Button>(R.id.np_play).setOnClickListener { Player.toggle(this) }
         findViewById<Button>(R.id.np_prev).setOnClickListener { Player.prev() }
         findViewById<Button>(R.id.np_next).setOnClickListener { Player.next() }
-        findViewById<Button>(R.id.np_rew).setOnClickListener { Player.seekBy(-15_000) }
-        findViewById<Button>(R.id.np_fwd).setOnClickListener { Player.seekBy(15_000) }
+        findViewById<Button>(R.id.np_back).setOnClickListener { finish() }
+        findViewById<Button>(R.id.np_home).setOnClickListener {
+            startActivity(Intent(this, HomeActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+        }
         findViewById<Button>(R.id.np_shuffle).setOnClickListener {
             Player.shuffle = !Player.shuffle
             Toast.makeText(this, if (Player.shuffle) "随机播放开" else "随机播放关",
                 Toast.LENGTH_SHORT).show()
         }
-        findViewById<Button>(R.id.np_queue).setOnClickListener {
-            if (Player.queue.isEmpty()) return@setOnClickListener
-            val names = Player.queue.mapIndexed { i, s ->
-                (if (i == Player.index) "▶ " else "") + "${s.title} - ${s.artist}"
-            }.toTypedArray()
-            AlertDialog.Builder(this).setTitle("播放队列").setItems(names) { _, i ->
-                Player.playList(this, Player.queue, i)
-            }.show()
+        findViewById<Button>(R.id.np_repeat).setOnClickListener {
+            val r = Player.cycleRepeat()
+            findViewById<Button>(R.id.np_repeat).text = when (r) {
+                Player.Repeat.ALL -> "🔁 列表循环"
+                Player.Repeat.ONE -> "🔂 单曲循环"
+                Player.Repeat.OFF -> "➡ 顺序播放"
+            }
         }
-        findViewById<Button>(R.id.btn_font_up).setOnClickListener { changeFont(2f) }
-        findViewById<Button>(R.id.btn_font_down).setOnClickListener { changeFont(-2f) }
+        findViewById<Button>(R.id.np_settings).setOnClickListener { moreDialog() }
+        findViewById<Button>(R.id.np_more).setOnClickListener { moreDialog() }
         val seek = findViewById<SeekBar>(R.id.np_seek)
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
@@ -64,6 +72,51 @@ class NowPlayingActivity : BaseActivity() {
         })
     }
 
+    private fun moreDialog() {
+        val song = Player.current
+        val fav = song != null && Store.favourites(this).contains(song.id)
+        val items = arrayOf(
+            if (fav) "取消喜欢" else "加入我喜欢的",
+            "播放队列", "歌词字号加大", "歌词字号减小", "快退15秒", "快进15秒"
+        )
+        AlertDialog.Builder(this).setTitle("更多").setItems(items) { _, i ->
+            when (i) {
+                0 -> if (song != null) Store.toggleFav(this, song.id)
+                1 -> queueDialog()
+                2 -> changeFont(2f)
+                3 -> changeFont(-2f)
+                4 -> Player.seekBy(-15_000)
+                5 -> Player.seekBy(15_000)
+            }
+        }.show()
+    }
+
+    private fun queueDialog() {
+        if (Player.queue.isEmpty()) return
+        val names = Player.queue.mapIndexed { i, s ->
+            (if (i == Player.index) "▶ " else "") + "${s.title} - ${s.artist}"
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("播放队列").setItems(names) { _, i ->
+            Player.playList(this, Player.queue, i)
+        }.show()
+    }
+
+    private fun formatInfo(song: Song): String {
+        val ext = song.path.substringAfterLast('.', "").uppercase()
+        val sizeMb = try { File(song.path).length() / 1024.0 / 1024.0 } catch (e: Exception) { 0.0 }
+        var detail = ""
+        try {
+            val r = MediaMetadataRetriever()
+            r.setDataSource(song.path)
+            val bitrate = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
+                ?.toIntOrNull()
+            if (bitrate != null && bitrate > 0) detail = " · ${bitrate / 1000}kbps"
+            r.release()
+        } catch (e: Exception) { }
+        val size = if (sizeMb > 0) " · %.1fMB".format(sizeMb) else ""
+        return (if (ext.isEmpty()) "本地音乐" else ext) + detail + size
+    }
+
     private fun changeFont(delta: Float) {
         val size = (Store.lyricSize(this) + delta).coerceIn(14f, 34f)
         Store.setLyricSize(this, size)
@@ -72,6 +125,8 @@ class NowPlayingActivity : BaseActivity() {
 
     private fun refresh() {
         val song = Player.current ?: run { finish(); return }
+        findViewById<TextView>(R.id.np_clock).text =
+            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
         findViewById<Button>(R.id.np_play).text = if (Player.isPlaying) "⏸" else "▶"
         findViewById<TextView>(R.id.np_dur).text = fmtTime(Player.duration.toLong())
         if (!seeking) {
@@ -83,19 +138,9 @@ class NowPlayingActivity : BaseActivity() {
         if (song.id != shownSongId) {
             shownSongId = song.id
             findViewById<TextView>(R.id.np_title).text = song.title
-            findViewById<TextView>(R.id.np_artist).text = "${song.artist} - ${song.album}"
+            findViewById<TextView>(R.id.np_artist).text = song.artist
+            findViewById<TextView>(R.id.np_format).text = formatInfo(song)
             Covers.load(song, findViewById(R.id.np_cover), big = true)
-            val bg = findViewById<ImageView>(R.id.np_bg)
-            when (Store.background(this)) {
-                "blue" -> bg.setImageResource(R.drawable.bg_dolce_blue)
-                "girl" -> bg.setImageResource(R.drawable.bg_dolce_girl)
-                else -> Covers.bitmap(song, 640) { bmp ->
-                    if (shownSongId == song.id) {
-                        if (bmp != null) bg.setImageBitmap(Covers.blurred(bmp))
-                        else bg.setImageResource(R.drawable.bg_soft)
-                    }
-                }
-            }
             lyrics = Lyrics.load(song)
             currentLine = -1
             buildLyrics(keepLine = false)
@@ -110,7 +155,7 @@ class NowPlayingActivity : BaseActivity() {
         if (lyrics.isEmpty()) {
             val tv = TextView(this).apply {
                 text = "暂无歌词\n把同名 .lrc 文件放在歌曲旁边即可显示"
-                textSize = base; setTextColor(0xCCFFFFFF.toInt()); gravity = Gravity.CENTER
+                textSize = base; setTextColor(0xFF7A8A9A.toInt()); gravity = Gravity.START
             }
             box.addView(tv)
             lyricViews = emptyList()
@@ -120,8 +165,8 @@ class NowPlayingActivity : BaseActivity() {
             TextView(this).apply {
                 text = line.text
                 textSize = base
-                setTextColor(0x99FFFFFF.toInt())
-                gravity = Gravity.CENTER
+                setTextColor(0xFF8A9BAE.toInt())
+                gravity = Gravity.START
                 setPadding(24, 10, 24, 10)
             }.also { box.addView(it) }
         }
@@ -141,12 +186,12 @@ class NowPlayingActivity : BaseActivity() {
         val base = Store.lyricSize(this)
         lyricViews.forEachIndexed { i, tv ->
             if (i == idx) {
-                tv.textSize = base + 5f
-                tv.setTextColor(0xFFFFFFFF.toInt())
+                tv.textSize = base + 7f
+                tv.setTextColor(0xFF00A8CC.toInt())
                 tv.typeface = Typeface.DEFAULT_BOLD
             } else {
                 tv.textSize = base
-                tv.setTextColor(0x99FFFFFF.toInt())
+                tv.setTextColor(0xFF8A9BAE.toInt())
                 tv.typeface = Typeface.DEFAULT
             }
         }

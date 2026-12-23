@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#FFFFFF"
+    android:paddingHorizontal="56dp" android:paddingTop="34dp" android:paddingBottom="26dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="🎵  Dolce Music" android:textSize="27sp" android:textStyle="bold"
+            android:textColor="#14202E" />
+        <View android:layout_width="1dp" android:layout_height="40dp"
+            android:layout_marginHorizontal="24dp" android:background="#D5DEE8" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="首页" android:textSize="21sp" android:textStyle="bold"
+                android:textColor="#14202E" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="💾 本地存储 · USB" android:textSize="14sp"
+                android:textColor="#7A8A9A" />
+        </LinearLayout>
+        <Space android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" />
+        <TextView android:id="@+id/home_clock" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="17:14"
+            android:textSize="21sp" android:textColor="#44566A" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="20dp" android:text="📶" android:textSize="20sp" />
+        <Button android:id="@+id/home_settings" android:layout_width="52dp"
+            android:layout_height="52dp" android:layout_marginStart="14dp"
+            android:text="⚙" android:textSize="24sp" android:textColor="#44566A"
+            android:background="@drawable/bg_pill_light" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="horizontal"
+        android:gravity="center_vertical" android:layout_marginTop="30dp">
+
+        <LinearLayout android:id="@+id/card_continue" style="@style/HomeCard"
+            android:layout_marginEnd="22dp">
+            <TextView style="@style/CardIcon" android:text="▶◷" android:textColor="#00A8CC" />
+            <TextView style="@style/CardTitle" android:text="继续播放" />
+            <TextView android:id="@+id/card_continue_sub" style="@style/CardSub"
+                android:text="上次听到的歌曲" />
+            <TextView android:id="@+id/card_continue_pos" style="@style/CardSub"
+                android:text="" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/card_shuffle" style="@style/HomeCard"
+            android:layout_marginEnd="22dp">
+            <TextView style="@style/CardIcon" android:text="🔀" />
+            <TextView style="@style/CardTitle" android:text="全部随机" />
+            <TextView style="@style/CardSub" android:text="随机播放所有歌曲" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/card_playlists" style="@style/HomeCard"
+            android:layout_marginEnd="22dp">
+            <TextView style="@style/CardIcon" android:text="🎼" />
+            <TextView style="@style/CardTitle" android:text="播放列表" />
+            <TextView style="@style/CardSub" android:text="我的收藏 · 最近播放" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/card_artists" style="@style/HomeCard"
+            android:layout_marginEnd="22dp">
+            <TextView style="@style/CardIcon" android:text="🎤" />
+            <TextView style="@style/CardTitle" android:text="艺术家" />
+            <TextView style="@style/CardSub" android:text="歌手 · 乐队 · 专辑" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/card_folders" style="@style/HomeCard">
+            <TextView style="@style/CardIcon" android:text="📁" />
+            <TextView style="@style/CardTitle" android:text="文件夹" />
+            <TextView style="@style/CardSub" android:text="外部存储 · 本地目录" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/home_nowbar" android:layout_width="match_parent"
+        android:layout_height="84dp" android:orientation="horizontal"
+        android:gravity="center_vertical" android:paddingHorizontal="20dp"
+        android:background="@drawable/bg_card" android:focusable="true"
+        android:layout_marginTop="26dp">
+        <ImageView android:id="@+id/home_cover" android:layout_width="56dp"
+            android:layout_height="56dp" android:scaleType="centerCrop"
+            android:src="@drawable/default_cover" />
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:layout_marginStart="18dp">
+            <TextView android:id="@+id/home_song" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="未在播放"
+                android:textSize="19sp" android:textStyle="bold" android:textColor="#14202E"
+                android:singleLine="true" android:ellipsize="end" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="▶  按【确定】进入播放详情" android:textSize="14sp"
+                android:textColor="#7A8A9A" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="14dp" android:text="⇕  按遥控器上下键切换 / 左右选择功能"
+        android:textSize="14sp" android:textColor="#7A8A9A" />
+</LinearLayout>
