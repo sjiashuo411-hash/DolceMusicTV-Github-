@@ -11,8 +11,8 @@ android {
         applicationId = "com.sjiashuo.dolcemusictv"
         minSdk = 23
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.0"
+        versionCode = 5
+        versionName = "2.0.1"
     }
     buildTypes {
         release {
@@ -25,4 +25,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    // ExoPlayer 解码,和手机版一致,支持 FLAC 等系统播放器播不了的格式
+    implementation("androidx.media3:media3-exoplayer:1.3.1")
 }
